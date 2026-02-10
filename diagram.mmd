@@ -1,0 +1,41 @@
+flowchart TD
+    %% Inputs
+    Z[True type z] --> W[World dynamics]
+    A0[Model A belief qA] -->|optional message| MB
+    B0[Model B belief qB] --> MB
+
+    %% World + observations
+    MB[Action selection] -->|lift action aB| W
+    W -->|success y| OB_B[Outcome for B]
+    W -->|noisy type o| OB_A[Sensor for A]
+
+    %% Model A update
+    OB_A --> UA[Update A: qA' ∝ qA p(o|z)]
+    %% Model B update
+    OB_B --> UB[Update B: qB' ∝ qB p(y|a,z)]
+
+    %% Consensus (Multi-AIF)
+    UA --> C[Consensus: qS ∝ qA' ⊙ qB']
+    UB --> C
+    C -->|feedback| A0
+    C -->|feedback| B0
+
+    %% Message passing (Option D)
+    UA -->|MAP type + confidence| MB
+    %% Independent actions (Option E)
+    A0 --> IA[Independent A action -> observe o]
+    IA --> UA
+    B0 --> IB[Independent B action -> observe y]
+    IB --> UB
+
+    %% Action selection modes
+    subgraph MB[Action selection]
+      M1[Multi-AIF: choose_action_b(qB)]
+      M2[Message passing: choose_action_b_message(qB, msg)]
+      M3[Baseline B-only: choose_action_b(qB)]
+    end
+
+    %% Baseline A-only
+    subgraph BA[Baseline A-only]
+      A1[Random action] --> A2[Observe o] --> UA
+    end
